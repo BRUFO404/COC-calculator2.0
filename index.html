@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="COC Dietetics" />
+  <meta name="theme-color" content="#F2F2F7" id="meta-theme-color" />
+  <title>COC Dietetics Calculator</title>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (iOS Native Light / Dark)
+       ========================================================================= */
+    :root {
+      --bg-app: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-sub: #F2F2F7;
+      --bg-glass: rgba(242, 242, 247, 0.85);
+      --bg-tabbar: rgba(249, 249, 249, 0.90);
+      --border: rgba(60, 60, 67, 0.14);
+      --border-light: rgba(60, 60, 67, 0.08);
+      --text-primary: #1C1C1E;
+      --text-secondary: #636366;
+      --text-tertiary: #8E8E93;
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --teal: #0D9488;
+      --teal-soft: rgba(13, 148, 136, 0.12);
+      --green: #34C759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --amber: #FF9500;
+      --amber-soft: rgba(255, 149, 0, 0.14);
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --radius-card: 16px;
+      --radius-sm: 10px;
+      --header-h: 54px;
+      --tabbar-h: 60px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #000000;
+      --bg-card: #1C1C1E;
+      --bg-sub: #2C2C2E;
+      --bg-glass: rgba(22, 22, 24, 0.86);
+      --bg-tabbar: rgba(22, 22, 24, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-light: rgba(255, 255, 255, 0.08);
+      --text-primary: #F2F2F7;
+      --text-secondary: #AEAEB2;
+      --text-tertiary: #8E8E93;
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.20);
+      --teal: #14B8A6;
+      --teal-soft: rgba(20, 184, 166, 0.20);
+      --green: #30D158;
+      --green-soft: rgba(48, 209, 88, 0.20);
+      --amber: #FF9F0A;
+      --amber-soft: rgba(255, 159, 10, 0.20);
+      --red: #FF453A;
+      --red-soft: rgba(255, 69, 58, 0.20);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", "Helvetica Neue", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      line-height: 1.4;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================================
+       2. TOP HEADER (FIXED FROSTED GLASS)
+       ========================================================================= */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-glass);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      height: var(--header-h);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .pill-btn.danger {
+      background: var(--red-soft);
+      border-color: transparent;
+      color: var(--red);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       3. MAIN CONTAINER & TABS
+       ========================================================================= */
+    .app-main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding-top: calc(var(--header-h) + env(safe-area-inset-top));
+      padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 32px);
+      min-height: 100vh;
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 12px 16px 0;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* =========================================================================
+       4. STICKY LIVE SUMMARY BAR (TAB 1)
+       ========================================================================= */
+    .sticky-summary {
+      position: sticky;
+      top: calc(var(--header-h) + env(safe-area-inset-top));
+      z-index: 35;
+      margin: -12px -16px 12px;
+      padding: 10px 16px 12px;
+      background: var(--bg-glass);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .kcal-big {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .kcal-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .meat-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+    }
+
+    .meat-pill strong {
+      color: var(--text-primary);
+    }
+
+    .macro-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-sub);
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .macro-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .seg-cho { background: var(--accent); }
+    .seg-pro { background: var(--green); }
+    .seg-fat { background: var(--amber); }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .macro-cell {
+      background: var(--bg-sub);
+      border-radius: 10px;
+      padding: 5px 4px;
+    }
+
+    .macro-label {
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .macro-val {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .macro-pct {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       5. COLLAPSIBLE ACCORDION CARDS
+       ========================================================================= */
+    .accordion-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .ctrl-link-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .ctrl-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .acc-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .acc-header {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      background: transparent;
+    }
+
+    .acc-header:active {
+      transform: none;
+      background: var(--bg-sub);
+    }
+
+    .acc-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .acc-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .acc-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .acc-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-pill.active-val {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-pill.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge-pill.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge-pill.red {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-tertiary);
+      transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+      flex-shrink: 0;
+    }
+
+    .acc-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Smooth Grid Accordion Transition */
+    .acc-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .acc-card.open .acc-body-wrap {
+      grid-template-rows: 1fr;
+    }
+
+    .acc-body-inner {
+      overflow: hidden;
+    }
+
+    .acc-content {
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* =========================================================================
+       6. FOOD ROWS & STEPPERS
+       ========================================================================= */
+    .item-row {
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tag-mini {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .item-portion {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .item-calc {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .item-calc.has-val {
+      color: var(--accent);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-sub);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      color: var(--text-primary);
+    }
+
+    .step-btn.plus {
+      color: var(--accent);
+    }
+
+    .step-input {
+      width: 46px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .subtotal-bar {
+      padding: 11px 16px;
+      background: var(--bg-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .subtotal-bar strong {
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       7. SEGMENTED CONTROLS & INPUT CARDS
+       ========================================================================= */
+    .pad-box {
+      padding: 14px 16px;
+    }
+
+    .rule-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+
+    .status-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+    }
+
+    .status-box.active-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-sub);
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .seg-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       8. TAB 2: BMI & ENERGY REQUIREMENT
+       ========================================================================= */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-box {
+      background: var(--bg-sub);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .field-input-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .field-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .ref-bw-line {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-sub);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .ref-bw-line strong {
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    /* BMI Display */
+    .bmi-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .bmi-num {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .bmi-bar-wrap {
+      position: relative;
+      margin: 14px 0 8px;
+    }
+
+    .bmi-bar {
+      height: 10px;
+      border-radius: 999px;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .bmi-z1 { width: 25%; background: #38BDF8; }
+    .bmi-z2 { width: 25%; background: var(--green); }
+    .bmi-z3 { width: 18%; background: var(--amber); }
+    .bmi-z4 { width: 32%; background: var(--red); }
+
+    .bmi-marker {
+      position: absolute;
+      top: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 3px solid var(--text-primary);
+      transform: translateX(-50%);
+      transition: left 0.25s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .bmi-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-tertiary);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .kv-row span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .kv-row strong {
+      color: var(--text-primary);
+    }
+
+    /* Energy Highlight Box */
+    .energy-hero {
+      background: linear-gradient(135deg, var(--accent-soft), var(--teal-soft));
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .energy-hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--teal);
+    }
+
+    .energy-hero-val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 4px 0 8px;
+    }
+
+    .energy-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .energy-mini {
+      background: var(--bg-card);
+      border-radius: 10px;
+      padding: 7px 4px;
+    }
+
+    .energy-mini-lbl {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .energy-mini-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: var(--bg-sub);
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .slider-wrap {
+      background: var(--bg-sub);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+    }
+
+    /* =========================================================================
+       9. BUTTONS, TABLES & TAB 3
+       ========================================================================= */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .ref-table th {
+      text-align: left;
+      padding: 8px 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ref-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    .ref-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-col {
+      text-align: right !important;
+      white-space: nowrap;
+    }
+
+    .cheat-list {
+      margin: 0;
+      padding: 12px 16px 12px 30px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+
+    .cheat-list li {
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================================
+       10. FIXED BOTTOM 3-TAB iOS TAB BAR
+       ========================================================================= */
+    .bottom-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-tabbar);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tabbar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      height: var(--tabbar-h);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-tertiary);
+      font-size: 10px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .tab-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.9;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       11. TOAST NOTIFICATION
+       ========================================================================= */
+    #toast {
+      position: fixed;
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    [data-theme="dark"] #toast {
+      background: rgba(242, 242, 247, 0.95);
+      color: #1C1C1E;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       FIXED TOP HEADER
+       ======================================================================= -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-title-wrap">
+        <h1 class="header-title" id="header-title">COC Exchange</h1>
+        <p class="header-sub" id="header-sub">Dietetics Intake Calculator</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="hdr-toggle-all" class="pill-btn" onclick="toggleAllAccordions()">全部收埋</button>
+        <button type="button" id="hdr-reset" class="pill-btn danger" onclick="resetCurrentTab()">清零</button>
+        <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" title="切換深淺色">
+          <span id="theme-icon" style="font-size:15px; line-height:1;">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN CONTENT AREA
+       ======================================================================= -->
+  <main class="app-main">
+
+    <!-- =====================================================================
+         TAB 1: EXCHANGE CALCULATOR
+         ===================================================================== -->
+    <section id="tab-exchange" class="tab-pane active">
+      <!-- Sticky Compact Live Outcome Summary -->
+      <div class="sticky-summary">
+        <div class="summary-card">
+          <div class="summary-top">
+            <div>
+              <span id="sum-kcal" class="kcal-big">0</span><span class="kcal-unit">kcal</span>
+            </div>
+            <div class="meat-pill">🥩 Meat: <strong id="sum-meat">0</strong> exch</div>
+          </div>
+
+          <div class="macro-bar">
+            <div id="bar-cho" class="macro-seg seg-cho" style="width:0%"></div>
+            <div id="bar-pro" class="macro-seg seg-pro" style="width:0%"></div>
+            <div id="bar-fat" class="macro-seg seg-fat" style="width:0%"></div>
+          </div>
+
+          <div class="macro-grid">
+            <div class="macro-cell">
+              <div class="macro-label" style="color:var(--accent)"><span class="dot seg-cho"></span>CHO</div>
+              <div class="macro-val"><span id="sum-cho">0</span>g</div>
+              <div id="pct-cho" class="macro-pct">0%</div>
+            </div>
+            <div class="macro-cell">
+              <div class="macro-label" style="color:var(--green)"><span class="dot seg-pro"></span>Protein</div>
+              <div class="macro-val"><span id="sum-pro">0</span>g</div>
+              <div id="pct-pro" class="macro-pct">0%</div>
+            </div>
+            <div class="macro-cell">
+              <div class="macro-label" style="color:var(--amber)"><span class="dot seg-fat"></span>Fat</div>
+              <div class="macro-val"><span id="sum-fat">0</span>g</div>
+              <div id="pct-fat" class="macro-pct">0%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expand All / Collapse All Controls -->
+      <div class="accordion-controls">
+        <span class="section-eyebrow">Exchange Sections (4 Parts)</span>
+        <div class="ctrl-link-group">
+          <button type="button" class="ctrl-link" onclick="setAllAccordions(true)">全部展開</button>
+          <span style="color:var(--border)">|</span>
+          <button type="button" class="ctrl-link" onclick="setAllAccordions(false)">全部收埋</button>
+        </div>
+      </div>
+
+      <!-- PART 1: Food Groups -->
+      <div class="acc-card open" id="acc-part1" data-acc="part1">
+        <button type="button" class="acc-header" onclick="toggleAccordion('part1')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">1. Food Groups 食物分類</span>
+            <span class="acc-sub">12 項標準 COC 食物換算 (按 ±0.5 或輸入)</span>
+          </div>
+          <div class="acc-right">
+            <span id="badge-part1" class="badge-pill">0 kcal</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content">
+              <div id="food-groups-list"></div>
+              <div class="subtotal-bar">
+                <span>Subtotal Food Groups: <strong id="sub-food-kcal">0 kcal</strong></span>
+                <span>Total Meat: <strong id="sub-meat-exch">0 exch</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 2: High-Fibre Adjustment -->
+      <div class="acc-card" id="acc-part2" data-acc="part2">
+        <button type="button" class="acc-header" onclick="toggleAccordion('part2')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">2. High-Fibre Adjustment 高纖食物扣減</span>
+            <span class="acc-sub">食物標籤 Fibre &gt; 5g/serving 扣減一半 CHO</span>
+          </div>
+          <div class="acc-right">
+            <span id="badge-part2" class="badge-pill">-0g CHO</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content pad-box">
+              <p class="rule-note">If fibre &gt; 5g/serving (food label) → subtract half the grams of fibre from total CHO.</p>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <span style="font-size:14px; font-weight:600;">Fibre (g / serving)</span>
+                <div class="stepper">
+                  <button type="button" class="step-btn" onclick="stepFibre(-0.5)">−</button>
+                  <input id="input-fibre" type="number" inputmode="decimal" step="0.5" min="0" value="0" class="step-input" oninput="setFibre(this.value)" onfocus="this.select()" />
+                  <button type="button" class="step-btn plus" onclick="stepFibre(0.5)">+</button>
+                </div>
+              </div>
+              <div id="fibre-status" class="status-box">未達扣減門檻 (≤ 5g)：CHO 扣減 0g</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 3: Sugar Intake Habit -->
+      <div class="acc-card" id="acc-part3" data-acc="part3">
+        <button type="button" class="acc-header" onclick="toggleAccordion('part3')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">3. Sugar Intake Habit 每週高糖食物習慣</span>
+            <span class="acc-sub">按每週進食高糖食物頻率調整每日攝取</span>
+          </div>
+          <div class="acc-right">
+            <span id="badge-part3" class="badge-pill">+0 kcal</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content pad-box">
+              <div class="seg-control">
+                <button type="button" id="sugar-seldom" class="seg-btn active" onclick="setSugar('seldom')">
+                  Seldom
+                  <span class="seg-sub">&lt;3x/wk (+0)</span>
+                </button>
+                <button type="button" id="sugar-occasional" class="seg-btn" onclick="setSugar('occasional')">
+                  Occasional
+                  <span class="seg-sub">3–6x/wk (+100)</span>
+                </button>
+                <button type="button" id="sugar-frequent" class="seg-btn" onclick="setSugar('frequent')">
+                  Frequent
+                  <span class="seg-sub">≥6x/wk (+200)</span>
+                </button>
+              </div>
+              <div id="sugar-status" class="status-box" style="text-align:center;">每日額外：+0g CHO · +0 kcal</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART 4: Cooking Method Fat Adjustment -->
+      <div class="acc-card" id="acc-part4" data-acc="part4">
+        <button type="button" class="acc-header" onclick="toggleAccordion('part4')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">4. Cooking Method 烹調油分調整</span>
+            <span class="acc-sub">按每日餐數計算額外 Fat Exchanges</span>
+          </div>
+          <div class="acc-right">
+            <span id="badge-part4" class="badge-pill">+0 kcal</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content">
+              <div id="cooking-list"></div>
+              <div class="subtotal-bar">
+                <span>Cooking Fat: <strong id="sub-cook-fat">0 exch (0g)</strong></span>
+                <span>Added: <strong id="sub-cook-kcal">+0 kcal</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Action Buttons on Tab 1 -->
+      <div class="btn-row-2">
+        <button type="button" class="btn-secondary" style="color:var(--red);" onclick="resetExchangeTab()">Reset All</button>
+        <button type="button" class="btn-primary" onclick="copyExchangeSummary()">複製評估結果 Copy</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: BMI & ENERGY REQUIREMENT (25-30 kcal/kg)
+         ===================================================================== -->
+    <section id="tab-bmi" class="tab-pane">
+      <!-- Anthropometrics Input Card -->
+      <div class="card">
+        <h2 class="card-title">體格資料 Anthropometrics</h2>
+        <div class="input-grid-2">
+          <div class="field-box">
+            <label for="input-weight" class="field-label">體重 Weight</label>
+            <div class="field-input-wrap">
+              <input id="input-weight" type="number" inputmode="decimal" step="0.1" min="1" value="65" class="field-input" oninput="setBmiInput('weight', this.value)" onfocus="this.select()" />
+              <span class="field-unit">kg</span>
+            </div>
+          </div>
+          <div class="field-box">
+            <label for="input-height" class="field-label">身高 Height</label>
+            <div class="field-input-wrap">
+              <input id="input-height" type="number" inputmode="decimal" step="0.5" min="50" value="170" class="field-input" oninput="setBmiInput('height', this.value)" onfocus="this.select()" />
+              <span class="field-unit">cm</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="field-label" style="margin-bottom:6px;">計算基準體重 Weight Basis</label>
+        <div class="seg-control">
+          <button type="button" id="wb-actual" class="seg-btn active" onclick="setWeightBasis('actual')">
+            Actual BW
+            <span class="seg-sub">實際體重</span>
+          </button>
+          <button type="button" id="wb-ideal" class="seg-btn" onclick="setWeightBasis('ideal')">
+            Ideal BW
+            <span class="seg-sub">BMI 22</span>
+          </button>
+          <button type="button" id="wb-adjusted" class="seg-btn" onclick="setWeightBasis('adjusted')">
+            Adjusted BW
+            <span class="seg-sub">肥胖調整</span>
+          </button>
+        </div>
+
+        <div class="ref-bw-line">
+          <span id="ref-bw-desc">使用實際體重 (Actual BW)</span>
+          <strong><span id="ref-bw-val">65.0</span> kg</strong>
+        </div>
+      </div>
+
+      <!-- BMI Result Card -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>BMI 評估 (Asian / HK WHO)</span>
+          <span id="bmi-badge" class="badge-pill green">Normal 正常</span>
+        </div>
+        <div class="bmi-hero">
+          <div>
+            <span id="bmi-val" class="bmi-num">22.5</span>
+            <span class="kcal-unit">kg/m²</span>
+          </div>
+          <div style="text-align:right; font-size:12px; color:var(--text-secondary);">
+            <div>IBW (BMI 22): <strong id="bmi-ibw" style="color:var(--text-primary)">63.6 kg</strong></div>
+            <div>Healthy: <strong id="bmi-range" style="color:var(--text-primary)">53.5–66.2 kg</strong></div>
+          </div>
+        </div>
+
+        <div class="bmi-bar-wrap">
+          <div class="bmi-bar">
+            <div class="bmi-z1"></div>
+            <div class="bmi-z2"></div>
+            <div class="bmi-z3"></div>
+            <div class="bmi-z4"></div>
+          </div>
+          <div id="bmi-marker" class="bmi-marker" style="left:45%;"></div>
+        </div>
+        <div class="bmi-ticks">
+          <span>&lt;18.5 過輕</span>
+          <span>18.5–22.9 正常</span>
+          <span>23–24.9 超重</span>
+          <span>≥25 肥胖</span>
+        </div>
+      </div>
+
+      <!-- Energy Requirement Card (25-30 kcal/kg) -->
+      <div class="card">
+        <h2 class="card-title">
+          <span>熱量需求 Energy Requirement</span>
+          <span class="badge-pill active-val" id="energy-basis-tag">25–30 kcal/kg</span>
+        </h2>
+
+        <div class="energy-hero">
+          <div class="energy-hero-label" id="energy-hero-title">Standard Maintenance (25–30 kcal/kg/day)</div>
+          <div class="energy-hero-val" id="energy-range-main">1,625 – 1,950 kcal/day</div>
+          <div class="energy-3col">
+            <div class="energy-mini">
+              <div class="energy-mini-lbl" id="e-lbl-low">25 kcal/kg</div>
+              <div class="energy-mini-val" id="e-val-low">1,625</div>
+            </div>
+            <div class="energy-mini">
+              <div class="energy-mini-lbl" id="e-lbl-mid">27.5 kcal/kg</div>
+              <div class="energy-mini-val" id="e-val-mid">1,788</div>
+            </div>
+            <div class="energy-mini">
+              <div class="energy-mini-lbl" id="e-lbl-high">30 kcal/kg</div>
+              <div class="energy-mini-val" id="e-val-high">1,950</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <button type="button" id="preset-20-25" class="preset-btn" onclick="setEnergyPreset('20-25')">
+            20–25 kcal/kg
+            <span class="seg-sub">減重 / 臥床</span>
+          </button>
+          <button type="button" id="preset-25-30" class="preset-btn active" onclick="setEnergyPreset('25-30')">
+            25–30 kcal/kg
+            <span class="seg-sub">標準維持</span>
+          </button>
+          <button type="button" id="preset-30-35" class="preset-btn" onclick="setEnergyPreset('30-35')">
+            30–35 kcal/kg
+            <span class="seg-sub">增重 / 過輕</span>
+          </button>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-top">
+            <span>自訂係數 Custom Factor: <strong id="custom-factor-lbl" style="color:var(--accent)">27.5 kcal/kg</strong></span>
+            <strong id="custom-kcal-val">1,788 kcal/day</strong>
+          </div>
+          <input id="custom-factor-slider" type="range" min="15" max="45" step="0.5" value="27.5" oninput="setCustomFactor(this.value)" />
+        </div>
+      </div>
+
+      <!-- Protein Requirement Card (Collapsible) -->
+      <div class="acc-card" id="acc-proreq" data-acc="proreq">
+        <button type="button" class="acc-header" onclick="toggleAccordion('proreq')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">蛋白質需求 Protein Requirement</span>
+            <span class="acc-sub">按基準體重快速估算 (ESPEN / 成人標準)</span>
+          </div>
+          <div class="acc-right">
+            <span id="badge-proreq" class="badge-pill green">65–78 g/d</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content pad-box" style="padding-top:6px; padding-bottom:6px;">
+              <div class="kv-row" style="border-top:none;">
+                <span>General Adult (0.8 g/kg)</span>
+                <strong id="pro-req-08">52.0 g/day</strong>
+              </div>
+              <div class="kv-row">
+                <span>ESPEN Geriatrics (1.0–1.2 g/kg)</span>
+                <strong id="pro-req-10">65.0 – 78.0 g/day</strong>
+              </div>
+              <div class="kv-row">
+                <span>Acute / Malnutrition (1.2–1.5 g/kg)</span>
+                <strong id="pro-req-12">78.0 – 97.5 g/day</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Comparison Card (Tab 1 vs Tab 2) -->
+      <div class="card">
+        <div class="card-title">
+          <span>攝取量 vs 需求對比 Live Comparison</span>
+          <span id="comp-status-pill" class="badge-pill">未輸入攝取量</span>
+        </div>
+        <div class="kv-row" style="border-top:none;">
+          <span>Tab 1 估算總熱量 (Estimated Intake)</span>
+          <strong id="comp-intake-kcal">0 kcal</strong>
+        </div>
+        <div class="kv-row">
+          <span>目前每公斤攝取 (Achieved kcal/kg)</span>
+          <strong id="comp-kcal-kg">0.0 kcal/kg</strong>
+        </div>
+        <div class="kv-row">
+          <span>目前每公斤蛋白 (Achieved Pro/kg)</span>
+          <strong id="comp-pro-kg">0.00 g/kg</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: SUMMARY & REFERENCE
+         ===================================================================== -->
+    <section id="tab-summary" class="tab-pane">
+      <!-- Card 1: Full Assessment Overview -->
+      <div class="card">
+        <div class="card-title">
+          <span>臨床營養評估總結 Overview</span>
+          <span id="ov-status-pill" class="badge-pill">Ready</span>
+        </div>
+        <div class="kv-row" style="border-top:none;">
+          <span>BMI (Asian WHO)</span>
+          <strong id="ov-bmi">22.5 kg/m² (Normal)</strong>
+        </div>
+        <div class="kv-row">
+          <span>Reference Body Weight</span>
+          <strong id="ov-ref-bw">65.0 kg (Actual BW)</strong>
+        </div>
+        <div class="kv-row">
+          <span>Energy Target (25–30 kcal/kg)</span>
+          <strong id="ov-energy-target">1,625 – 1,950 kcal/day</strong>
+        </div>
+        <div class="kv-row">
+          <span>Estimated Intake (Tab 1)</span>
+          <strong id="ov-intake-kcal">0 kcal (0.0 kcal/kg)</strong>
+        </div>
+        <div class="kv-row">
+          <span>Macros (CHO / Pro / Fat)</span>
+          <strong id="ov-macros">0g / 0g / 0g</strong>
+        </div>
+        <div class="kv-row">
+          <span>Macro % (CHO / Pro / Fat)</span>
+          <strong id="ov-macro-pct">0% / 0% / 0%</strong>
+        </div>
+        <div class="kv-row">
+          <span>Protein Achieved</span>
+          <strong id="ov-pro-kg">0.00 g/kg</strong>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button type="button" class="btn-primary" onclick="copyFullClinicalNote()">
+            複製完整臨床筆記 Copy Full Clinical Note
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: COC Standard Exchange Reference Table -->
+      <div class="acc-card" id="acc-ref1" data-acc="ref1">
+        <button type="button" class="acc-header" onclick="toggleAccordion('ref1')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">COC Standard Exchange 標準表</span>
+            <span class="acc-sub">每 1 Exchange 份量、三大營養素與熱量</span>
+          </div>
+          <div class="acc-right">
+            <span class="badge-pill">12 項</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content pad-box" style="padding:8px 12px;">
+              <table class="ref-table">
+                <thead>
+                  <tr>
+                    <th>Food Group &amp; Portion</th>
+                    <th class="num-col">CHO</th>
+                    <th class="num-col">Pro</th>
+                    <th class="num-col">Fat</th>
+                    <th class="num-col">Kcal</th>
+                  </tr>
+                </thead>
+                <tbody id="ref-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: HK DM Booklet CHO Equivalents -->
+      <div class="acc-card" id="acc-ref2" data-acc="ref2">
+        <button type="button" class="acc-header" onclick="toggleAccordion('ref2')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">香港 DM Booklet 碳水化合物換算</span>
+            <span class="acc-sub">1 CHO Exchange = 10g CHO 快速對照</span>
+          </div>
+          <div class="acc-right">
+            <span class="badge-pill">10g CHO</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content">
+              <ul class="cheat-list">
+                <li><strong>飯／粉麵：</strong>1/5 碗飯（1 滿湯匙）、1/5 碗米粉／河粉／烏冬／蛋麵／意粉（熟、不連湯，1 碗 = 300ml）</li>
+                <li><strong>通粉／粥：</strong>1/3 碗通粉、潮州粥或爛飯；1/2 碗熟粉絲／麥皮</li>
+                <li><strong>麵包／麥片：</strong>1/2 片方包（1 磅 8 片裝）、1/3 個鹹餐包、2 平湯匙乾麥皮</li>
+                <li><strong>根莖瓜類：</strong>1 件雞蛋體積薯仔／番薯／芋頭；2 件蓮藕／南瓜／紅青白蘿蔔</li>
+                <li><strong>餅乾：</strong>2 塊克力架（Cream Crackers）／高纖麥餅；3 塊細瑪利餅（Marie Biscuits）</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Clinical Rules Reference -->
+      <div class="acc-card" id="acc-ref3" data-acc="ref3">
+        <button type="button" class="acc-header" onclick="toggleAccordion('ref3')">
+          <div class="acc-title-wrap">
+            <span class="acc-title">臨床計算規則 Clinical Rules</span>
+            <span class="acc-sub">高纖、糖分、烹調油分及亞洲 BMI 標準</span>
+          </div>
+          <div class="acc-right">
+            <span class="badge-pill">Rules</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </button>
+        <div class="acc-body-wrap">
+          <div class="acc-body-inner">
+            <div class="acc-content">
+              <ul class="cheat-list">
+                <li><strong>High-Fibre Rule：</strong>食物標籤每份 Fibre &gt; 5g → 總 CHO 減去 0.5 × Fibre (g)。</li>
+                <li><strong>Weekly Sugary Food：</strong>Seldom (&lt;3x/wk) +0；Occasional (3–6x/wk) +25g CHO / +100 kcal；Frequent (≥6x/wk) +50g CHO / +200 kcal。</li>
+                <li><strong>Cooking Method (per meal)：</strong>蒸/灼 +1、炒 +2、煎 +3、炸 +4、Eating out +4 fat exchanges (1 exch = 5g fat, 45 kcal)。</li>
+                <li><strong>Asian / HK WHO BMI：</strong>&lt;18.5 過輕、18.5–22.9 正常、23.0–24.9 超重、≥25.0 肥胖。</li>
+                <li><strong>Adjusted BW (BMI ≥ 25)：</strong>IBW + 0.25 × (Actual BW − IBW)，其中 IBW = 22 × Height(m)²。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       FIXED BOTTOM 3-TAB iOS TAB BAR
+       ======================================================================= -->
+  <nav class="bottom-tabbar" role="tablist">
+    <div class="tabbar-inner">
+      <button type="button" id="nav-exchange" class="tab-btn active" onclick="switchTab('exchange')" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></svg>
+        <span>Exchange</span>
+      </button>
+
+      <button type="button" id="nav-bmi" class="tab-btn" onclick="switchTab('bmi')" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        <span>BMI &amp; Energy</span>
+      </button>
+
+      <button type="button" id="nav-summary" class="tab-btn" onclick="switchTab('summary')" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        <span>Summary &amp; Ref</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast">已複製到剪貼簿</div>
+
+  <!-- =======================================================================
+       INLINE JAVASCRIPT
+       ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. STATIC REFERENCE DATA
+    // =========================================================================
+    const FOOD_GROUPS = [
+      { id: 'starch', name: 'Starch', portion: '1/5 bowl rice / DM booklet', cho: 10, pro: 1, fat: 0, kcal: 44 },
+      { id: 'lean_meat', name: 'Lean meat', tag: 'Lean', tagBg: 'var(--green-soft)', tagColor: 'var(--green)', isMeat: true, portion: '1 oz / DM booklet', cho: 0, pro: 7, fat: 3, kcal: 55 },
+      { id: 'med_meat', name: 'Medium-fat meat', tag: 'Med-Fat', tagBg: 'var(--amber-soft)', tagColor: 'var(--amber)', isMeat: true, portion: '1 oz', cho: 0, pro: 7, fat: 5, kcal: 75 },
+      { id: 'high_meat', name: 'High-fat meat', tag: 'High-Fat', tagBg: 'var(--red-soft)', tagColor: 'var(--red)', isMeat: true, portion: '1 oz', cho: 0, pro: 7, fat: 8, kcal: 100 },
+      { id: 'fruit', name: 'Fruit', portion: 'As DM booklet', cho: 10, pro: 0, fat: 0, kcal: 40 },
+      { id: 'veg', name: 'Vegetable', portion: '1/2 bowl cooked or 1 bowl raw', cho: 5, pro: 1, fat: 0, kcal: 24 },
+      { id: 'skim_milk', name: 'Skimmed milk', portion: '8 oz', cho: 12, pro: 8, fat: 0, kcal: 100 },
+      { id: 'low_milk', name: 'Low fat milk', portion: '8 oz', cho: 12, pro: 8, fat: 5, kcal: 120 },
+      { id: 'full_milk', name: 'Full cream milk', portion: '8 oz', cho: 12, pro: 8, fat: 8, kcal: 160 },
+      { id: 'added_fat', name: 'Added fat', portion: '1 tsp', cho: 0, pro: 0, fat: 5, kcal: 45 },
+      { id: 'added_sugar', name: 'Added sugar', portion: '1 tsp = 5g CHO', cho: 5, pro: 0, fat: 0, kcal: 20 },
+      { id: 'clear_soup', name: 'Clear soup', portion: '1 bowl', cho: 0, pro: 0, fat: 0, kcal: 0 }
+    ];
+
+    const SUGAR_HABITS = {
+      seldom: { label: 'Seldom (< 3 times/week)', cho: 0, kcal: 0 },
+      occasional: { label: 'Occasional (3–6 times/week)', cho: 25, kcal: 100 },
+      frequent: { label: 'Frequent (≥ 6 times/week)', cho: 50, kcal: 200 }
+    };
+
+    const COOKING_METHODS = [
+      { id: 'steam', name: '蒸/灼 (Steam/Blanch)', fatExch: 1 },
+      { id: 'stirfry', name: '炒 (Stir-fry)', fatExch: 2 },
+      { id: 'panfry', name: '煎 (Pan-fry)', fatExch: 3 },
+      { id: 'deepfry', name: '炸 (Deep-fry)', fatExch: 4 },
+      { id: 'eatout', name: 'Eating out', fatExch: 4 }
+    ];
+
+    const ENERGY_PRESETS = {
+      '20-25': { low: 20, mid: 22.5, high: 25, title: 'Weight Reduction / Sedentary (20–25 kcal/kg/day)' },
+      '25-30': { low: 25, mid: 27.5, high: 30, title: 'Standard Maintenance (25–30 kcal/kg/day)' },
+      '30-35': { low: 30, mid: 32.5, high: 35, title: 'Repletion / Underweight (30–35 kcal/kg/day)' }
+    };
+
+    const STORAGE_KEY = 'coc_dietetics_pwa_v2';
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    function getDefaultState() {
+      const foods = {};
+      FOOD_GROUPS.forEach(f => foods[f.id] = 0);
+      const cooking = {};
+      COOKING_METHODS.forEach(c => cooking[c.id] = 0);
+      return {
+        activeTab: 'exchange',
+        theme: 'auto', // 'auto' | 'light' | 'dark'
+        foods,
+        fibre: 0,
+        sugarHabit: 'seldom',
+        cooking,
+        weight: 65,
+        height: 170,
+        weightBasis: 'actual', // 'actual' | 'ideal' | 'adjusted'
+        energyPreset: '25-30',
+        customFactor: 27.5,
+        accordions: {
+          part1: true,
+          part2: false,
+          part3: false,
+          part4: false,
+          proreq: false,
+          ref1: false,
+          ref2: false,
+          ref3: false
+        }
+      };
+    }
+
+    let state = getDefaultState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        state = {
+          ...def,
+          ...parsed,
+          foods: { ...def.foods, ...(parsed.foods || {}) },
+          cooking: { ...def.cooking, ...(parsed.cooking || {}) },
+          accordions: { ...def.accordions, ...(parsed.accordions || {}) }
+        };
+      } catch (e) {
+        console.warn('State load error:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('State save error:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function fmt(n, decimals = 1) {
+      const factor = Math.pow(10, decimals);
+      const r = Math.round(n * factor) / factor;
+      return Number.isInteger(r) ? String(r) : r.toFixed(decimals);
+    }
+
+    function fmtInt(n) {
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // 4. THEME HANDLING (Auto + Manual Toggle)
+    // =========================================================================
+    function applyTheme() {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = state.theme === 'dark' || (state.theme === 'auto' && prefersDark);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      state.theme = current === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    // =========================================================================
+    // 5. TAB SWITCHING & ACCORDIONS
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['exchange', 'bmi', 'summary'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('active', id === tabId);
+        const nav = document.getElementById(`nav-${id}`);
+        nav.classList.toggle('active', id === tabId);
+        nav.setAttribute('aria-selected', id === tabId ? 'true' : 'false');
+      });
+
+      const titleEl = document.getElementById('header-title');
+      const subEl = document.getElementById('header-sub');
+      const toggleBtn = document.getElementById('hdr-toggle-all');
+      const resetBtn = document.getElementById('hdr-reset');
+
+      if (tabId === 'exchange') {
+        titleEl.textContent = 'COC Exchange';
+        subEl.textContent = 'Dietetics Intake Calculator';
+        toggleBtn.style.display = 'inline-flex';
+        resetBtn.style.display = 'inline-flex';
+      } else if (tabId === 'bmi') {
+        titleEl.textContent = 'BMI & Energy';
+        subEl.textContent = 'Asian BMI & 25–30 kcal/kg';
+        toggleBtn.style.display = 'none';
+        resetBtn.style.display = 'inline-flex';
+      } else {
+        titleEl.textContent = 'Summary & Ref';
+        subEl.textContent = 'Overview & COC Quick Reference';
+        toggleBtn.style.display = 'none';
+        resetBtn.style.display = 'none';
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      saveState();
+    }
+
+    function applyAccordionsUI() {
+      Object.keys(state.accordions).forEach(key => {
+        const el = document.getElementById(`acc-${key}`);
+        if (el) el.classList.toggle('open', !!state.accordions[key]);
+      });
+      const anyOpen = ['part1', 'part2', 'part3', 'part4'].some(k => state.accordions[k]);
+      document.getElementById('hdr-toggle-all').textContent = anyOpen ? '全部收埋' : '全部展開';
+    }
+
+    function toggleAccordion(key) {
+      state.accordions[key] = !state.accordions[key];
+      applyAccordionsUI();
+      saveState();
+    }
+
+    function setAllAccordions(open) {
+      ['part1', 'part2', 'part3', 'part4'].forEach(k => state.accordions[k] = open);
+      applyAccordionsUI();
+      saveState();
+    }
+
+    function toggleAllAccordions() {
+      const anyOpen = ['part1', 'part2', 'part3', 'part4'].some(k => state.accordions[k]);
+      setAllAccordions(!anyOpen);
+    }
+
+    // =========================================================================
+    // 6. BUILD STATIC LISTS
+    // =========================================================================
+    function buildDOM() {
+      // Tab 1: Food Groups
+      document.getElementById('food-groups-list').innerHTML = FOOD_GROUPS.map(f => `
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-name-line">
+              <span class="item-name">${f.name}</span>
+              ${f.tag ? `<span class="tag-mini" style="background:${f.tagBg}; color:${f.tagColor}">${f.tag}</span>` : ''}
+            </div>
+            <div class="item-portion">${f.portion}</div>
+            <div id="f-out-${f.id}" class="item-calc">0 kcal</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepFood('${f.id}', -0.5)" aria-label="Decrease ${f.name}">−</button>
+            <input id="f-in-${f.id}" type="number" inputmode="decimal" step="0.5" min="0" value="${state.foods[f.id] || 0}" class="step-input" oninput="setFood('${f.id}', this.value)" onfocus="this.select()" />
+            <button type="button" class="step-btn plus" onclick="stepFood('${f.id}', 0.5)" aria-label="Increase ${f.name}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Tab 1: Cooking Methods
+      document.getElementById('cooking-list').innerHTML = COOKING_METHODS.map(c => `
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-name">${c.name}</div>
+            <div class="item-portion">+${c.fatExch} fat exch/meal (+${c.fatExch * 5}g fat, +${c.fatExch * 45} kcal)</div>
+            <div id="c-out-${c.id}" class="item-calc">+0g Fat · +0 kcal</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepCook('${c.id}', -0.5)">−</button>
+            <input id="c-in-${c.id}" type="number" inputmode="decimal" step="0.5" min="0" value="${state.cooking[c.id] || 0}" class="step-input" oninput="setCook('${c.id}', this.value)" onfocus="this.select()" />
+            <button type="button" class="step-btn plus" onclick="stepCook('${c.id}', 0.5)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Tab 3: COC Reference Table
+      document.getElementById('ref-table-body').innerHTML = FOOD_GROUPS.map(f => `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${f.name}</div>
+            <div style="font-size:10.5px; color:var(--text-secondary);">${f.portion}</div>
+          </td>
+          <td class="num-col">${f.cho}g</td>
+          <td class="num-col">${f.pro}g</td>
+          <td class="num-col">${f.fat}g</td>
+          <td class="num-col"><strong>${f.kcal}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function syncInputsFromState() {
+      FOOD_GROUPS.forEach(f => {
+        const el = document.getElementById(`f-in-${f.id}`);
+        if (el) el.value = state.foods[f.id] || 0;
+      });
+      COOKING_METHODS.forEach(c => {
+        const el = document.getElementById(`c-in-${c.id}`);
+        if (el) el.value = state.cooking[c.id] || 0;
+      });
+      document.getElementById('input-fibre').value = state.fibre || 0;
+      document.getElementById('input-weight').value = state.weight;
+      document.getElementById('input-height').value = state.height;
+      document.getElementById('custom-factor-slider').value = state.customFactor;
+    }
+
+    // =========================================================================
+    // 7. CORE CALCULATIONS (ALL 3 TABS SYNCHRONIZED)
+    // =========================================================================
+    let lastCalc = {};
+
+    function recalculateAll() {
+      // --- PART 1: Food Groups ---
+      let foodCho = 0, foodPro = 0, foodFat = 0, foodKcal = 0, totalMeatExch = 0;
+
+      FOOD_GROUPS.forEach(f => {
+        const qty = Math.max(0, parseFloat(state.foods[f.id]) || 0);
+        const cho = qty * f.cho;
+        const pro = qty * f.pro;
+        const fat = qty * f.fat;
+        const kcal = qty * f.kcal;
+
+        foodCho += cho;
+        foodPro += pro;
+        foodFat += fat;
+        foodKcal += kcal;
+        if (f.isMeat) totalMeatExch += qty;
+
+        const outEl = document.getElementById(`f-out-${f.id}`);
+        if (qty > 0) {
+          const parts = [];
+          if (cho > 0) parts.push(`CHO ${fmt(cho)}g`);
+          if (pro > 0) parts.push(`Pro ${fmt(pro)}g`);
+          if (fat > 0) parts.push(`Fat ${fmt(fat)}g`);
+          parts.push(`${fmt(kcal)} kcal`);
+          outEl.textContent = parts.join(' · ');
+          outEl.classList.add('has-val');
+        } else {
+          outEl.textContent = '0 kcal';
+          outEl.classList.remove('has-val');
+        }
+      });
+
+      document.getElementById('sub-food-kcal').textContent = `${fmt(foodKcal)} kcal`;
+      document.getElementById('sub-meat-exch').textContent = `${fmt(totalMeatExch)} exch`;
+      const b1 = document.getElementById('badge-part1');
+      b1.textContent = `${fmt(foodKcal)} kcal`;
+      b1.className = foodKcal > 0 ? 'badge-pill active-val' : 'badge-pill';
+
+      // --- PART 2: High-Fibre ---
+      const fibreVal = Math.max(0, parseFloat(state.fibre) || 0);
+      const fibreDeduct = fibreVal > 5 ? 0.5 * fibreVal : 0;
+      const fStatus = document.getElementById('fibre-status');
+      const b2 = document.getElementById('badge-part2');
+      if (fibreDeduct > 0) {
+        fStatus.textContent = `已觸發扣減 (>5g)：總 CHO 自動減去 ${fmt(fibreDeduct)}g`;
+        fStatus.className = 'status-box active-green';
+        b2.textContent = `-${fmt(fibreDeduct)}g CHO`;
+        b2.className = 'badge-pill green';
+      } else {
+        fStatus.textContent = '未達扣減門檻 (≤ 5g)：CHO 扣減 0g';
+        fStatus.className = 'status-box';
+        b2.textContent = '-0g CHO';
+        b2.className = 'badge-pill';
+      }
+
+      // --- PART 3: Sugar Habit ---
+      const habit = SUGAR_HABITS[state.sugarHabit] || SUGAR_HABITS.seldom;
+      ['seldom', 'occasional', 'frequent'].forEach(k => {
+        document.getElementById(`sugar-${k}`).classList.toggle('active', state.sugarHabit === k);
+      });
+      document.getElementById('sugar-status').textContent = `每日額外：+${habit.cho}g CHO · +${habit.kcal} kcal`;
+      const b3 = document.getElementById('badge-part3');
+      b3.textContent = `+${habit.kcal} kcal`;
+      b3.className = habit.kcal > 0 ? 'badge-pill amber' : 'badge-pill';
+
+      // --- PART 4: Cooking Methods ---
+      let cookExch = 0, cookFat = 0, cookKcal = 0;
+      COOKING_METHODS.forEach(c => {
+        const meals = Math.max(0, parseFloat(state.cooking[c.id]) || 0);
+        const exch = meals * c.fatExch;
+        const fat = exch * 5;
+        const kcal = exch * 45;
+        cookExch += exch;
+        cookFat += fat;
+        cookKcal += kcal;
+
+        const outEl = document.getElementById(`c-out-${c.id}`);
+        if (meals > 0) {
+          outEl.textContent = `+${fmt(fat)}g Fat · +${fmt(kcal)} kcal`;
+          outEl.classList.add('has-val');
+        } else {
+          outEl.textContent = '+0g Fat · +0 kcal';
+          outEl.classList.remove('has-val');
+        }
+      });
+
+      document.getElementById('sub-cook-fat').textContent = `${fmt(cookExch)} exch (${fmt(cookFat)}g)`;
+      document.getElementById('sub-cook-kcal').textContent = `+${fmt(cookKcal)} kcal`;
+      const b4 = document.getElementById('badge-part4');
+      b4.textContent = `+${fmt(cookKcal)} kcal`;
+      b4.className = cookKcal > 0 ? 'badge-pill amber' : 'badge-pill';
+
+      // --- TAB 1 TOTALS ---
+      const totalCho = Math.max(0, foodCho - fibreDeduct + habit.cho);
+      const totalPro = foodPro;
+      const totalFat = foodFat + cookFat;
+      const totalKcal = foodKcal + habit.kcal + cookKcal;
+
+      const choPct = totalKcal > 0 ? ((totalCho * 4) / totalKcal) * 100 : 0;
+      const proPct = totalKcal > 0 ? ((totalPro * 4) / totalKcal) * 100 : 0;
+      const fatPct = totalKcal > 0 ? ((totalFat * 9) / totalKcal) * 100 : 0;
+      const sumPct = choPct + proPct + fatPct;
+
+      document.getElementById('sum-kcal').textContent = fmt(totalKcal);
+      document.getElementById('sum-meat').textContent = fmt(totalMeatExch);
+      document.getElementById('sum-cho').textContent = fmt(totalCho);
+      document.getElementById('sum-pro').textContent = fmt(totalPro);
+      document.getElementById('sum-fat').textContent = fmt(totalFat);
+      document.getElementById('pct-cho').textContent = `${Math.round(choPct)}%`;
+      document.getElementById('pct-pro').textContent = `${Math.round(proPct)}%`;
+      document.getElementById('pct-fat').textContent = `${Math.round(fatPct)}%`;
+
+      document.getElementById('bar-cho').style.width = sumPct > 0 ? `${(choPct / sumPct) * 100}%` : '0%';
+      document.getElementById('bar-pro').style.width = sumPct > 0 ? `${(proPct / sumPct) * 100}%` : '0%';
+      document.getElementById('bar-fat').style.width = sumPct > 0 ? `${(fatPct / sumPct) * 100}%` : '0%';
+
+      // --- TAB 2: BMI & ENERGY REQUIREMENT ---
+      const weight = Math.max(1, parseFloat(state.weight) || 65);
+      const heightCm = Math.max(50, parseFloat(state.height) || 170);
+      const heightM = heightCm / 100;
+      const bmi = weight / (heightM * heightM);
+      const ibw = 22 * heightM * heightM;
+      const adjBw = ibw + 0.25 * (weight - ibw);
+      const healthyMin = 18.5 * heightM * heightM;
+      const healthyMax = 22.9 * heightM * heightM;
+
+      let refBw = weight;
+      let refBwDesc = '使用實際體重 (Actual BW)';
+      let refBwShort = 'Actual BW';
+      if (state.weightBasis === 'ideal') {
+        refBw = ibw;
+        refBwDesc = '使用理想體重 (IBW at BMI 22)';
+        refBwShort = 'Ideal BW';
+      } else if (state.weightBasis === 'adjusted') {
+        refBw = adjBw;
+        refBwDesc = '使用調整體重 (IBW + 0.25×(ABW−IBW))';
+        refBwShort = 'Adjusted BW';
+      }
+
+      ['actual', 'ideal', 'adjusted'].forEach(k => {
+        document.getElementById(`wb-${k}`).classList.toggle('active', state.weightBasis === k);
+      });
+      document.getElementById('ref-bw-desc').textContent = refBwDesc;
+      document.getElementById('ref-bw-val').textContent = refBw.toFixed(1);
+
+      // BMI Classification (Asian / HK WHO)
+      let bmiClass = 'Normal 正常';
+      let bmiBadgeCls = 'badge-pill green';
+      if (bmi < 18.5) {
+        bmiClass = 'Underweight 過輕';
+        bmiBadgeCls = 'badge-pill active-val';
+      } else if (bmi >= 23.0 && bmi < 25.0) {
+        bmiClass = 'Overweight 超重';
+        bmiBadgeCls = 'badge-pill amber';
+      } else if (bmi >= 25.0) {
+        bmiClass = 'Obese 肥胖';
+        bmiBadgeCls = 'badge-pill red';
+      }
+
+      document.getElementById('bmi-val').textContent = bmi.toFixed(1);
+      const bmiBadge = document.getElementById('bmi-badge');
+      bmiBadge.textContent = bmiClass;
+      bmiBadge.className = bmiBadgeCls;
+      document.getElementById('bmi-ibw').textContent = `${ibw.toFixed(1)} kg`;
+      document.getElementById('bmi-range').textContent = `${healthyMin.toFixed(1)}–${healthyMax.toFixed(1)} kg`;
+
+      // Marker position mapped across BMI 14 to 32
+      const markerPct = Math.max(3, Math.min(97, ((bmi - 14) / (32 - 14)) * 100));
+      document.getElementById('bmi-marker').style.left = `${markerPct}%`;
+
+      // Energy Requirement
+      const preset = ENERGY_PRESETS[state.energyPreset] || ENERGY_PRESETS['25-30'];
+      ['20-25', '25-30', '30-35'].forEach(k => {
+        document.getElementById(`preset-${k}`).classList.toggle('active', state.energyPreset === k);
+      });
+
+      const eLow = refBw * preset.low;
+      const eMid = refBw * preset.mid;
+      const eHigh = refBw * preset.high;
+      const stdLow = refBw * 25;
+      const stdHigh = refBw * 30;
+
+      document.getElementById('energy-basis-tag').textContent = `${state.energyPreset} kcal/kg`;
+      document.getElementById('energy-hero-title').textContent = preset.title;
+      document.getElementById('energy-range-main').textContent = `${fmtInt(eLow)} – ${fmtInt(eHigh)} kcal/day`;
+      document.getElementById('e-lbl-low').textContent = `${preset.low} kcal/kg`;
+      document.getElementById('e-lbl-mid').textContent = `${preset.mid} kcal/kg`;
+      document.getElementById('e-lbl-high').textContent = `${preset.high} kcal/kg`;
+      document.getElementById('e-val-low').textContent = fmtInt(eLow);
+      document.getElementById('e-val-mid').textContent = fmtInt(eMid);
+      document.getElementById('e-val-high').textContent = fmtInt(eHigh);
+
+      // Custom Slider
+      const cf = parseFloat(state.customFactor) || 27.5;
+      document.getElementById('custom-factor-lbl').textContent = `${fmt(cf)} kcal/kg`;
+      document.getElementById('custom-kcal-val').textContent = `${fmtInt(refBw * cf)} kcal/day`;
+
+      // Protein Requirement
+      const p08 = refBw * 0.8;
+      const p10 = refBw * 1.0;
+      const p12 = refBw * 1.2;
+      const p15 = refBw * 1.5;
+      document.getElementById('badge-proreq').textContent = `${Math.round(p10)}–${Math.round(p12)} g/d`;
+      document.getElementById('pro-req-08').textContent = `${p08.toFixed(1)} g/day`;
+      document.getElementById('pro-req-10').textContent = `${p10.toFixed(1)} – ${p12.toFixed(1)} g/day`;
+      document.getElementById('pro-req-12').textContent = `${p12.toFixed(1)} – ${p15.toFixed(1)} g/day`;
+
+      // Live Comparison (Tab 1 vs Tab 2 25-30 kcal/kg)
+      const achievedKcalKg = totalKcal / refBw;
+      const achievedProKg = totalPro / refBw;
+      let compText = '未輸入攝取量';
+      let compCls = 'badge-pill';
+      if (totalKcal > 0) {
+        if (totalKcal < stdLow) {
+          compText = 'Below Target 低於需求';
+          compCls = 'badge-pill active-val';
+        } else if (totalKcal <= stdHigh) {
+          compText = 'Within Target 達標';
+          compCls = 'badge-pill green';
+        } else {
+          compText = 'Above Target 高於需求';
+          compCls = 'badge-pill red';
+        }
+      }
+
+      const compPill = document.getElementById('comp-status-pill');
+      compPill.textContent = compText;
+      compPill.className = compCls;
+      document.getElementById('comp-intake-kcal').textContent = `${fmt(totalKcal)} kcal`;
+      document.getElementById('comp-kcal-kg').textContent = `${achievedKcalKg.toFixed(1)} kcal/kg`;
+      document.getElementById('comp-pro-kg').textContent = `${achievedProKg.toFixed(2)} g/kg`;
+
+      // --- TAB 3: OVERVIEW SYNC ---
+      const ovPill = document.getElementById('ov-status-pill');
+      ovPill.textContent = compText;
+      ovPill.className = compCls;
+      document.getElementById('ov-bmi').textContent = `${bmi.toFixed(1)} kg/m² (${bmiClass})`;
+      document.getElementById('ov-ref-bw').textContent = `${refBw.toFixed(1)} kg (${refBwShort})`;
+      document.getElementById('ov-energy-target').textContent = `${fmtInt(stdLow)} – ${fmtInt(stdHigh)} kcal/day`;
+      document.getElementById('ov-intake-kcal').textContent = `${fmt(totalKcal)} kcal (${achievedKcalKg.toFixed(1)} kcal/kg)`;
+      document.getElementById('ov-macros').textContent = `${fmt(totalCho)}g / ${fmt(totalPro)}g / ${fmt(totalFat)}g`;
+      document.getElementById('ov-macro-pct').textContent = `${Math.round(choPct)}% / ${Math.round(proPct)}% / ${Math.round(fatPct)}%`;
+      document.getElementById('ov-pro-kg').textContent = `${achievedProKg.toFixed(2)} g/kg`;
+
+      lastCalc = {
+        totalKcal, totalCho, totalPro, totalFat, choPct, proPct, fatPct,
+        totalMeatExch, fibreDeduct, habit, cookExch, cookFat, cookKcal,
+        weight, heightCm, bmi, bmiClass, ibw, refBw, refBwShort,
+        stdLow, stdHigh, achievedKcalKg, achievedProKg, compText
+      };
+
+      saveState();
+    }
+
+    // =========================================================================
+    // 8. INPUT HANDLERS
+    // =========================================================================
+    function stepFood(id, delta) {
+      const next = Math.max(0, Math.round(((parseFloat(state.foods[id]) || 0) + delta) * 10) / 10);
+      state.foods[id] = next;
+      document.getElementById(`f-in-${id}`).value = next;
+      recalculateAll();
+    }
+
+    function setFood(id, val) {
+      const n = parseFloat(val);
+      state.foods[id] = isNaN(n) || n < 0 ? 0 : n;
+      recalculateAll();
+    }
+
+    function stepFibre(delta) {
+      const next = Math.max(0, Math.round(((parseFloat(state.fibre) || 0) + delta) * 10) / 10);
+      state.fibre = next;
+      document.getElementById('input-fibre').value = next;
+      recalculateAll();
+    }
+
+    function setFibre(val) {
+      const n = parseFloat(val);
+      state.fibre = isNaN(n) || n < 0 ? 0 : n;
+      recalculateAll();
+    }
+
+    function setSugar(key) {
+      state.sugarHabit = key;
+      recalculateAll();
+    }
+
+    function stepCook(id, delta) {
+      const next = Math.max(0, Math.round(((parseFloat(state.cooking[id]) || 0) + delta) * 10) / 10);
+      state.cooking[id] = next;
+      document.getElementById(`c-in-${id}`).value = next;
+      recalculateAll();
+    }
+
+    function setCook(id, val) {
+      const n = parseFloat(val);
+      state.cooking[id] = isNaN(n) || n < 0 ? 0 : n;
+      recalculateAll();
+    }
+
+    function setBmiInput(field, val) {
+      const n = parseFloat(val);
+      if (!isNaN(n) && n > 0) {
+        state[field] = n;
+        recalculateAll();
+      }
+    }
+
+    function setWeightBasis(basis) {
+      state.weightBasis = basis;
+      recalculateAll();
+    }
+
+    function setEnergyPreset(preset) {
+      state.energyPreset = preset;
+      state.customFactor = ENERGY_PRESETS[preset].mid;
+      document.getElementById('custom-factor-slider').value = state.customFactor;
+      recalculateAll();
+    }
+
+    function setCustomFactor(val) {
+      state.customFactor = parseFloat(val) || 27.5;
+      recalculateAll();
+    }
+
+    function resetExchangeTab() {
+      FOOD_GROUPS.forEach(f => state.foods[f.id] = 0);
+      COOKING_METHODS.forEach(c => state.cooking[c.id] = 0);
+      state.fibre = 0;
+      state.sugarHabit = 'seldom';
+      syncInputsFromState();
+      recalculateAll();
+      showToast('已清零 Exchange 計算表');
+    }
+
+    function resetCurrentTab() {
+      if (state.activeTab === 'exchange') {
+        resetExchangeTab();
+      } else if (state.activeTab === 'bmi') {
+        state.weight = 65;
+        state.height = 170;
+        state.weightBasis = 'actual';
+        state.energyPreset = '25-30';
+        state.customFactor = 27.5;
+        syncInputsFromState();
+        recalculateAll();
+        showToast('已重設 BMI 及熱量需求');
+      }
+    }
+
+    // =========================================================================
+    // 9. CLIPBOARD COPY (iOS & iFrame Compatible)
+    // =========================================================================
+    function copyTextToClipboard(text, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg);
+      } catch (e) {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyExchangeSummary() {
+      const c = lastCalc;
+      const activeFoods = FOOD_GROUPS
+        .filter(f => (parseFloat(state.foods[f.id]) || 0) > 0)
+        .map(f => `- ${f.name}: ${fmt(parseFloat(state.foods[f.id]))} exch`);
+
+      let txt = `【COC Dietetics Estimated Intake】\n`;
+      txt += `Total Energy: ${fmt(c.totalKcal)} kcal\n`;
+      txt += `CHO: ${fmt(c.totalCho)}g (${Math.round(c.choPct)}%)\n`;
+      txt += `Protein: ${fmt(c.totalPro)}g (${Math.round(c.proPct)}%)\n`;
+      txt += `Fat: ${fmt(c.totalFat)}g (${Math.round(c.fatPct)}%)\n`;
+      txt += `Total Meat Exchanges: ${fmt(c.totalMeatExch)}\n`;
+      if (activeFoods.length) txt += `\nFood Exchanges:\n${activeFoods.join('\n')}\n`;
+      if (c.fibreDeduct > 0) txt += `High-Fibre Deduction: -${fmt(c.fibreDeduct)}g CHO\n`;
+      if (state.sugarHabit !== 'seldom') txt += `Weekly Sugar Habit: ${c.habit.label} (+${c.habit.cho}g CHO, +${c.habit.kcal} kcal)\n`;
+      if (c.cookExch > 0) txt += `Cooking Method Fat: +${fmt(c.cookExch)} exch (+${fmt(c.cookFat)}g Fat, +${fmt(c.cookKcal)} kcal)\n`;
+
+      copyTextToClipboard(txt, '已複製 Exchange 評估結果');
+    }
+
+    function copyFullClinicalNote() {
+      const c = lastCalc;
+      let txt = `【Clinical Nutrition Assessment Summary】\n`;
+      txt += `Anthropometrics: BW ${c.weight} kg, BH ${c.heightCm} cm, BMI ${c.bmi.toFixed(1)} kg/m² (${c.bmiClass})\n`;
+      txt += `Reference BW: ${c.refBw.toFixed(1)} kg (${c.refBwShort}) | IBW (BMI 22): ${c.ibw.toFixed(1)} kg\n`;
+      txt += `Energy Requirement (25–30 kcal/kg): ${fmtInt(c.stdLow)} – ${fmtInt(c.stdHigh)} kcal/day\n`;
+      txt += `Estimated Intake: ${fmt(c.totalKcal)} kcal/day (${c.achievedKcalKg.toFixed(1)} kcal/kg) [${c.compText}]\n`;
+      txt += `Macros: CHO ${fmt(c.totalCho)}g (${Math.round(c.choPct)}%), Protein ${fmt(c.totalPro)}g (${Math.round(c.proPct)}%, ${c.achievedProKg.toFixed(2)} g/kg), Fat ${fmt(c.totalFat)}g (${Math.round(c.fatPct)}%)\n`;
+
+      copyTextToClipboard(txt, '已複製完整臨床筆記');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      buildDOM();
+      syncInputsFromState();
+      applyAccordionsUI();
+      recalculateAll();
+      switchTab(state.activeTab || 'exchange');
+    });
+  </script>
+</body>
+</html>
